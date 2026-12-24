@@ -33,6 +33,10 @@ from bank import (
 
 
 if not BOT_TOKEN or not CHANNEL_PROGNOZ or not CHANNEL_STATS:
+    if __name__ == "__main__":
+        from web_server import start_web_server
+        print("Запускаю сайт без Telegram-бота", flush=True)
+        start_web_server()
     print("❌ Ошибка переменных окружения", flush=True)
     sys.exit(1)
 

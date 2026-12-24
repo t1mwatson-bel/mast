@@ -135,14 +135,26 @@ class StatsHandler(http.server.SimpleHTTPRequestHandler):
         # ГЛАВНАЯ СТРАНИЦА
         # ----------------------------------------------------
 
-        if path == "/":
+        return self.serve_page(path)
 
-            self.path = "/" + STATS_HTML_FILE
+    def serve_page(self, path, head=False):
+        pages = {
+            "/": "index.html", "/index.html": "index.html",
+            "/katya.html": "index.html", "/winter.webp": "winter.webp",
+            "/stats": STATS_HTML_FILE, "/stats.html": STATS_HTML_FILE,
+        }
+        if path not in pages:
+            self.send_error(404)
+            return
+        self.path = "/" + pages[path]
+        return super().do_HEAD() if head else super().do_GET()
 
-        return super().do_GET()
+    def do_HEAD(self):
+        return self.serve_page(urlparse(self.path).path, head=True)
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
         super().end_headers()
 
     def log_message(self, format, *args):
@@ -189,3 +201,7 @@ def start_web_server():
             f"❌ Ошибка веб-сервера: {e}",
             flush=True
         )
+
+
+if __name__ == "__main__":
+    start_web_server()
